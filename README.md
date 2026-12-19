@@ -166,6 +166,17 @@ docker build -t spring-petclinic-rest:local .
 docker run --rm -p 9966:9966 spring-petclinic-rest:local
 ```
 
+Para probar rápidamente la imagen publicada en Docker Hub (Docker la descarga
+si aún no está local):
+
+```bash
+docker run --rm -p 9966:9966 ramon2do/spring-petclinic-rest:latest
+```
+
+Con el contenedor en ejecución, abre Swagger UI en
+`http://localhost:9966/petclinic/swagger-ui/index.html`. Pulsa `Ctrl+C` para
+detener y eliminar el contenedor.
+
 La API estará disponible en `http://localhost:9966/petclinic/`; su estado se
 puede consultar en
 `http://localhost:9966/petclinic/actuator/health`.
