@@ -1,0 +1,27 @@
+target/*
+.settings/*
+.classpath
+.project
+.idea
+*.iml
+/target
+.m2/
+.sonar/
+.docker/
+
+generated/
+
+# Easier branch switching
+springboot-petclinic-client/
+springboot-petclinic-server/
+
+# jenv local settings
+.java-version
+
+# Mac OS X indexing
+.DS_Store
+
+# asdf generated files
+.tool-versions
+.factorypath
+

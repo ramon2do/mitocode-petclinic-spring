@@ -1,0 +1,19 @@
+================================================================================
+===        Spring PetClinic sample application - PostgreSQL Configuration    ===
+================================================================================
+
+@author Vitaliy Fedoriv
+@autor Antoine Rey
+
+--------------------------------------------------------------------------------
+
+1) Start a local PostgreSQL database with the credentials expected by the app:
+
+        $ docker run --name petclinic-postgres -e POSTGRES_USER=petclinic -e POSTGRES_PASSWORD=petclinic -e POSTGRES_DB=petclinic -p 5432:5432 -d postgres:16.3
+
+2) Run the app with `spring.profiles.active=postgres` (e.g. as a System property via the command
+   line, but any way that sets that property in a Spring Boot app should work). For example use
+
+   mvn spring-boot:run -Dspring-boot.run.profiles=postgres
+
+   To activate the profile on the command line.
