@@ -35,6 +35,31 @@ La infraestructura para Jenkins, Docker y SonarQube se aprovisiona por separado
 con el proyecto `terraform-aws-devops-tools` (carpeta hermana en el workspace
 de trabajo). No copies ese proyecto dentro de este repositorio público.
 
+### Instancia AWS y capacidad
+
+El despliegue de Jenkins y los servicios DevSecOps para estas pruebas se
+ejecutó en una EC2 Ubuntu 24.04 `m7i-flex.2xlarge`, con 8 vCPU, 32 GiB de RAM y
+un volumen raíz EBS gp3 de 40 GiB. Se eligió por su capacidad generalista y el
+equilibrio entre CPU, memoria y almacenamiento: los 8 vCPU permiten ejecutar
+los agentes y stages de build y test, mientras que los 32 GiB ofrecen margen
+para los procesos Java de Jenkins, SonarQube y Artifactory, además de Docker.
+
+El log de Jenkins/Sonar de esta ejecución reporta 8 procesadores disponibles y
+31 552 MB de memoria visible para el sistema, consistente con una instancia de
+32 GiB. Es una comprobación de recursos detectados, no un benchmark de
+rendimiento: no se midieron throughput, latencia ni carga máxima.
+
+En Ubuntu, toma una referencia rápida antes y durante el pipeline:
+
+```bash
+nproc
+free -h
+df -h /
+vmstat 1 5
+docker stats --no-stream
+sudo journalctl -k --since "1 hour ago" | grep -Ei 'oom|out of memory|killed process'
+```
+
 ## 3. Configurar credenciales e integraciones en Jenkins
 
 ### 3.1 GitHub para el escaneo del repositorio
@@ -181,6 +206,15 @@ detener y eliminar el contenedor.
 La API estará disponible en `http://localhost:9966/petclinic/`; su estado se
 puede consultar en
 `http://localhost:9966/petclinic/actuator/health`.
+
+### Resultados de las pruebas rápidas
+
+El 19-12-2026, `mvn -B -ntp clean verify` pasó con la misma imagen Maven/Java 21
+del pipeline: 237 pruebas, 0 fallos, y generó el FAT JAR. También se inició la
+imagen Docker Hub `ramon2do/spring-petclinic-rest:4.0.2`; el endpoint
+`/petclinic/actuator/health` respondió con estado `UP`. Son comprobaciones
+funcionales y de disponibilidad, no una prueba de carga ni una medición de
+rendimiento de la EC2.
 
 ## 6. Entrega de la evaluación
 
