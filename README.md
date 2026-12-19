@@ -37,24 +37,76 @@ de trabajo). No copies ese proyecto dentro de este repositorio público.
 
 ## 3. Configurar credenciales e integraciones en Jenkins
 
-### 3.1 SonarQube
+### 3.1 GitHub para el escaneo del repositorio
 
-1. En **Manage Jenkins > System**, registra el servidor SonarQube con el nombre
-   exacto `sonarqube`.
-2. Crea un token en SonarQube, guárdalo como **Secret text** y selecciónalo en
-   la configuración del servidor de Jenkins.
-3. Confirma que la dirección del servidor es accesible desde Jenkins (por
-   ejemplo, `http://<IP_PUBLICA>:9000`).
-4. Asegúrate de que el token tenga permiso para crear/analizar el proyecto
-   `org.springframework.samples:spring-petclinic-rest`.
+El repositorio es público y Jenkins puede clonarlo sin credenciales. Para que
+el escaneo Multibranch no consuma la cuota anónima de GitHub, crea un
+fine-grained token en **GitHub > Settings > Developer settings > Personal
+access tokens**:
 
-### 3.2 Docker Hub
+1. Limita **Repository access** a este repositorio (y al Petstore si vas a
+   reutilizar el token para ambos).
+2. Concede solo **Contents: Read-only** y **Metadata: Read-only**.
+3. Genera el token y cópialo; GitHub no vuelve a mostrarlo.
 
-1. Crea un token de acceso en Docker Hub.
-2. En Jenkins, crea una credencial **Username with password** con el ID exacto
-   `dockerhub-credentials`.
-3. Usa tu nombre de usuario de Docker Hub como usuario y el token (no tu
-   contraseña personal) como contraseña.
+En Jenkins abre **Manage Jenkins > Credentials > System > Global credentials
+(unrestricted) > Add Credentials** y crea:
+
+    Kind: Username with password
+    Scope: Global
+    Username: tu usuario de GitHub
+    Password: fine-grained token
+    ID: github-readonly
+
+Al configurar el job, selecciona `github-readonly` en **Branch Sources >
+GitHub > Credentials**. Para un repositorio público, el token no es obligatorio
+para clonar, pero evita el límite anónimo de API.
+
+### 3.2 SonarQube
+
+1. En SonarQube, abre el menú de usuario > **My Account > Security**, genera un
+   token de usuario con permiso para analizar el proyecto y cópialo.
+2. En Jenkins, crea una credencial global **Secret text**:
+
+       Secret: token de SonarQube
+       ID: sonarqube-token
+
+3. Abre **Manage Jenkins > System > SonarQube installations** y crea/edita:
+
+       Name: sonarqube
+       Server URL: http://<IP_PUBLICA>:9000
+       Server authentication token: selecciona sonarqube-token
+
+   Guarda. El nombre `sonarqube` debe coincidir exactamente con el
+   `withSonarQubeEnv('sonarqube')` del Jenkinsfile.
+4. En SonarQube, abre **Administration > Configuration > Webhooks** y crea:
+
+       http://<IP_PUBLICA>:8080/sonarqube-webhook/
+
+   Este webhook permite que el stage Quality Gate notifique el resultado a
+   Jenkins. El proyecto utiliza la clave
+   `org.springframework.samples:spring-petclinic-rest`; el token debe poder
+   analizarlo o crearlo.
+
+### 3.3 Docker Hub
+
+1. En Docker Hub abre **My Hub > Repositories > Create repository**. Crea un
+   repositorio **Public** cuyo nombre coincida con el `artifactId` actual del
+   POM: `spring-petclinic-rest`. Si cambias el `artifactId`, crea también el
+   repositorio con el nuevo nombre antes de ejecutar el pipeline.
+2. Abre **Account Settings > Personal access tokens > Generate new token**.
+   Pon un nombre, por ejemplo `jenkins-petclinic`, elige una expiración y el
+   permiso mínimo **Read & Write**. Copia el token generado; no uses tu
+   contraseña personal.
+3. En Jenkins crea una credencial global **Username with password**:
+
+       Username: tu usuario Docker Hub
+       Password: Personal access token de Docker Hub
+       ID: dockerhub-credentials
+
+   Pulsa **Create**. El Jenkinsfile espera exactamente el ID
+   `dockerhub-credentials`. No pongas este token en el Dockerfile, Jenkinsfile
+   ni repositorio.
 
 El pipeline toma el nombre de usuario de esa credencial para etiquetar la
 imagen. No pongas las credenciales en el `Jenkinsfile`, en el `Dockerfile` ni en
@@ -74,9 +126,16 @@ git remote add origin https://github.com/<USUARIO>/mitocode-petclinic-spring.git
 git push -u origin main
 ```
 
-En Jenkins, crea un **Multibranch Pipeline** (recomendado) o un Pipeline que
-apunte al repositorio. Jenkins debe leer el `Jenkinsfile` de la raíz. El usuario
-del servicio Jenkins debe poder ejecutar Docker en el host.
+En Jenkins, crea un **New Item > Multibranch Pipeline**. En **Branch Sources >
+Add source > GitHub**, configura el propietario y el repositorio, selecciona
+`github-readonly` en **Credentials** y guarda. En **Build Configuration** usa
+`by Jenkinsfile` y deja `Jenkinsfile` como **Script Path**. Ejecuta
+**Scan Multibranch Pipeline Now** y luego el branch job `main`.
+
+Verifica que los plugins Pipeline, GitHub Branch Source, SonarQube Scanner,
+JUnit, Coverage, Credentials Binding, Docker Pipeline y Workspace Cleanup
+estén instalados. El usuario del servicio Jenkins debe poder ejecutar Docker en
+el host.
 
 ## 5. Ejecutar y comprobar
 
