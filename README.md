@@ -70,49 +70,50 @@ para clonar, pero evita el límite anónimo de API.
 
 ### 3.2 SonarQube
 
-1. En SonarQube, abre el menú de usuario > **My Account > Security**, genera un
-   token de usuario con permiso para analizar el proyecto y cópialo.
-2. En Jenkins, crea una credencial global **Secret text**:
+1.  En SonarQube, abre el menú de usuario > **My Account > Security**, genera un
+    token de usuario con permiso para analizar el proyecto y cópialo.
+2.  En Jenkins, crea una credencial global **Secret text**:
 
-       Secret: token de SonarQube
-       ID: sonarqube-token
+    Secret: token de SonarQube
+    ID: sonarqube-token
 
-3. Abre **Manage Jenkins > System > SonarQube installations** y crea/edita:
+3.  Abre **Manage Jenkins > System > SonarQube installations** y crea/edita:
 
-       Name: sonarqube
-       Server URL: http://<IP_PUBLICA>:9000
-       Server authentication token: selecciona sonarqube-token
+        Name: sonarqube
+        Server URL: http://<IP_PUBLICA>:9000
+        Server authentication token: selecciona sonarqube-token
 
-   Guarda. El nombre `sonarqube` debe coincidir exactamente con el
-   `withSonarQubeEnv('sonarqube')` del Jenkinsfile.
-4. En SonarQube, abre **Administration > Configuration > Webhooks** y crea:
+    Guarda. El nombre `sonarqube` debe coincidir exactamente con el
+    `withSonarQubeEnv('sonarqube')` del Jenkinsfile.
 
-       http://<IP_PUBLICA>:8080/sonarqube-webhook/
+4.  En SonarQube, abre **Administration > Configuration > Webhooks** y crea:
 
-   Este webhook permite que el stage Quality Gate notifique el resultado a
-   Jenkins. El proyecto utiliza la clave
-   `org.springframework.samples:spring-petclinic-rest`; el token debe poder
-   analizarlo o crearlo.
+        http://<IP_PUBLICA>:8080/sonarqube-webhook/
+
+    Este webhook permite que el stage Quality Gate notifique el resultado a
+    Jenkins. El proyecto utiliza la clave
+    `org.springframework.samples:spring-petclinic-rest`; el token debe poder
+    analizarlo o crearlo.
 
 ### 3.3 Docker Hub
 
-1. En Docker Hub abre **My Hub > Repositories > Create repository**. Crea un
-   repositorio **Public** cuyo nombre coincida con el `artifactId` actual del
-   POM: `spring-petclinic-rest`. Si cambias el `artifactId`, crea también el
-   repositorio con el nuevo nombre antes de ejecutar el pipeline.
-2. Abre **Account Settings > Personal access tokens > Generate new token**.
-   Pon un nombre, por ejemplo `jenkins-petclinic`, elige una expiración y el
-   permiso mínimo **Read & Write**. Copia el token generado; no uses tu
-   contraseña personal.
-3. En Jenkins crea una credencial global **Username with password**:
+1.  En Docker Hub abre **My Hub > Repositories > Create repository**. Crea un
+    repositorio **Public** cuyo nombre coincida con el `artifactId` actual del
+    POM: `spring-petclinic-rest`. Si cambias el `artifactId`, crea también el
+    repositorio con el nuevo nombre antes de ejecutar el pipeline.
+2.  Abre **Account Settings > Personal access tokens > Generate new token**.
+    Pon un nombre, por ejemplo `jenkins-petclinic`, elige una expiración y el
+    permiso mínimo **Read & Write**. Copia el token generado; no uses tu
+    contraseña personal.
+3.  En Jenkins crea una credencial global **Username with password**:
 
-       Username: tu usuario Docker Hub
-       Password: Personal access token de Docker Hub
-       ID: dockerhub-credentials
+        Username: tu usuario Docker Hub
+        Password: Personal access token de Docker Hub
+        ID: dockerhub-credentials
 
-   Pulsa **Create**. El Jenkinsfile espera exactamente el ID
-   `dockerhub-credentials`. No pongas este token en el Dockerfile, Jenkinsfile
-   ni repositorio.
+    Pulsa **Create**. El Jenkinsfile espera exactamente el ID
+    `dockerhub-credentials`. No pongas este token en el Dockerfile, Jenkinsfile
+    ni repositorio.
 
 El pipeline toma el nombre de usuario de esa credencial para etiquetar la
 imagen. No pongas las credenciales en el `Jenkinsfile`, en el `Dockerfile` ni en
@@ -166,7 +167,7 @@ docker build -t spring-petclinic-rest:local .
 docker run --rm -p 9966:9966 spring-petclinic-rest:local
 ```
 
-Para probar rápidamente la imagen publicada en Docker Hub (Docker la descarga
+Para probar la imagen publicada en Docker Hub (Docker la descarga
 si aún no está local):
 
 ```bash
